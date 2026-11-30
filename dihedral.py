@@ -2,6 +2,7 @@ import pathlib
 import os
 import contextlib
 from collections.abc import Callable
+from abc import abstractmethod
 
 import numpy as np
 import pandas as pd
@@ -27,6 +28,11 @@ class Results:
         self.energy: float = energy
         self.angle: float = angle
         self.geom: ase.Atoms = geom
+        
+class Calculator:
+    @abstractmethod
+    def energy(self, molecule: ase.Atoms) -> float:
+        pass
 
 class Molecule:
     def __init__(self, path: str, name: str, spin=1, charge=0):
@@ -43,7 +49,7 @@ class Molecule:
         return self.name + ".xyz"
     
     # calc is a lambda that accepts a molecule and outputs an energy
-    def run(self, params: RunParams, calc: Callable[[ase.Atoms], float]) -> bool:
+    def run(self, params: RunParams, calc: Calculator) -> bool:
         # Initialize folder, copy geometry file, and route to it
         path = data_path / self.name
         data_path.mkdir(exist_ok=True)
@@ -91,7 +97,7 @@ class Molecule:
                     with contextlib.redirect_stdout(f), contextlib.redirect_stderr(f):
                         energy = calc(rotated)
             else:
-                energy = calc(rotated)
+                energy = calc.energy(rotated)
             self.results.append(Results(energy, angle, rotated))
             
             rotated.write(f"{self.name}_rot{angle}.xyz")

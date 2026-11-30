@@ -1,12 +1,17 @@
+from dihedral import Calculator
+
 import ase
 from fairchem.core import FAIRChemCalculator, pretrained_mlip
 
-uma_model = 'uma-s-1p2p1-ft-d4rev'
-
 # Fairchem UMA
-predictor = pretrained_mlip.get_predict_unit(uma_model, device='cuda')
-uma_calc = FAIRChemCalculator(predictor)
-
-def uma(molecule: ase.Atoms) -> float:
-    molecule.calc = uma_calc
-    return molecule.get_total_energy()
+class UMACalculator(Calculator):
+    calculator: FAIRChemCalculator
+    
+    def __init__(self, model: str):
+        predictor = pretrained_mlip.get_predict_unit(uma_model, device='cuda')
+        self.calculator = FAIRChemCalculator(predictor)        
+    
+    # Override
+    def energy(self, molecule: ase.Atoms) -> float:
+        molecule.calc = self.calculator
+        return molecule.get_total_energy()
