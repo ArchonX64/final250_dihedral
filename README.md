@@ -10,7 +10,8 @@ Generates a CSV of angles and energies (WIP) and a graph of these energies.
 main.ipynb is the entrypoint for the program where all the necessary parameters are specified, and will generate the necessary data.
 
 **Installing:**
-Clone the repository to the desired locaation:
+Clone the repository to the desired location:
+
 <code>git clone https://github.com/ArchonX64/final250_dihedral</code>
 
 Make sure that you have the uv python tool installed, and in the base directory run
